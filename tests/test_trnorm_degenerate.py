@@ -70,3 +70,16 @@ def test_pose_norm_propagates_failure(cls, size):
         warnings.simplefilter("ignore", RuntimeWarning)
         with pytest.raises(ValueError):
             pose.norm()
+
+
+def test_tolerance_parameter():
+    matrix = np.diag([1.0, 1e-15, 1])
+    # the default tolerance of 20 * eps treats this axis as zero
+    with pytest.raises(ValueError, match="zero norm vector"):
+        trnorm(matrix)
+    # a smaller tolerance accepts it
+    assert_allclose(trnorm(matrix, tol=1), np.eye(3), atol=1e-15)
+    # a larger tolerance rejects a matrix accepted by default
+    with pytest.raises(ValueError, match="zero norm vector"):
+        trnorm(np.diag([1.0, 1e-12, 1]), tol=1e6)
+    assert_allclose(trnorm(np.diag([1.0, 1e-12, 1])), np.eye(3), atol=1e-15)
