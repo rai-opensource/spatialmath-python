@@ -227,10 +227,18 @@ class SplineFit:
 
         return self.spline, interpolation_indices
 
+    def _check_fitted(self) -> None:
+        if self.spline is None:
+            raise RuntimeError(
+                "no spline has been fitted yet, call a fitting method such as "
+                "stochastic_downsample_interpolation() first"
+            )
+
     def max_angular_error(self) -> float:
         return np.max(self.angular_errors())
 
     def angular_errors(self) -> List[float]:
+        self._check_fitted()
         return [
             pose.angdist(self.spline(t))
             for pose, t in zip(self.pose_data, self.time_data)
@@ -240,6 +248,7 @@ class SplineFit:
         return np.max(self.euclidean_errors())
 
     def euclidean_errors(self) -> List[float]:
+        self._check_fitted()
         return [
             np.linalg.norm(pose.t - self.spline(t).t)
             for pose, t in zip(self.pose_data, self.time_data)
