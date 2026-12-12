@@ -131,6 +131,12 @@ class Test_check(unittest.TestCase):
         with self.assertRaises(ValueError):
             getmatrix([[0, 0], [1, 1], [2, 0]], (2, None))
 
+        # ragged nested sequences are rejected with a clear error
+        with self.assertRaisesRegex(ValueError, "ragged.*row lengths"):
+            getmatrix([[1, 2, 3], [4, 5]], (2, None))
+        with self.assertRaisesRegex(ValueError, "ragged.*row lengths"):
+            getmatrix([(1, 2), (3,)], (None, 2))
+
         # a range is a 1D sequence of numbers
         m = getmatrix(range(4), (2, 2))
         nt.assert_array_equal(m, np.array([[0, 1], [2, 3]]))

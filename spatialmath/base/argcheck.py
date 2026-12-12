@@ -222,6 +222,16 @@ def getmatrix(
     if isinstance(m, (list, tuple)) and not isvector(m):
         # passed a nested sequence, such as a list of rows: convert it and
         # check its shape below
+        if m and all(
+            isinstance(row, (list, tuple, range))
+            or (isinstance(row, np.ndarray) and row.ndim > 0)
+            for row in m
+        ):
+            row_lengths = [len(row) for row in m]
+            if len(set(row_lengths)) > 1:
+                raise ValueError(
+                    f"ragged nested sequence: row lengths differ {row_lengths}"
+                )
         m = np.array(m)
 
     if isinstance(m, np.ndarray) and len(m.shape) == 2:
