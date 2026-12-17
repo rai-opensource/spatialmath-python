@@ -364,8 +364,23 @@ class Line3Test(unittest.TestCase):
         # mindist
         # mtimes
         # or
-        # side
         pass
+
+    def test_side(self):
+        a = Line3.PointDir([1, 2, 3], [1, 0, 0])
+        b = Line3.PointDir([1, 2, 3], [0, 1, 0])
+        self.assertTrue(a.isintersecting(b))
+        self.assertAlmostEqual(a.side(b), 0)
+
+        a = Line3.PointDir([0, 0, 0], [1, 0, 0])
+        b = Line3.PointDir([0, 1, 0], [1, 0, 0])
+        self.assertTrue(a.isparallel(b))
+        self.assertAlmostEqual(a.side(b), 0)
+
+        b = Line3.PointDir([0, 1, 1], [0, 1, 0])
+        expected = a.v @ b.w + a.w @ b.v
+        self.assertAlmostEqual(a.side(b), expected)
+        self.assertAlmostEqual(expected, 1)
 
     def test_contains(self):
         P = [2, 3, 7]
