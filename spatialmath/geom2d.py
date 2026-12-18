@@ -779,7 +779,7 @@ class Ellipse:
 
         :seealso: :meth:`polynomial`
         """
-        e = np.array(e)
+        e = np.array(e, dtype=float)
         if len(e) == 5:
             e = np.insert(e, 0, 1.0)
 
@@ -801,7 +801,11 @@ class Ellipse:
             # point was passed in, use this to set the scale
             p = smb.getvector(p, 2) - centre
             s = p @ E @ p
-            E /= s
+        else:
+            # the polynomial is a scaled form of (x - c)' E (x - c) - 1 = 0, use the
+            # constant term to recover that scale
+            s = centre @ E @ centre - e[5]
+        E /= s
 
         return cls(E=E, centre=centre)
 
@@ -1025,7 +1029,7 @@ class Ellipse:
                 2 * c,
                 -2 * a * x_0 - 2 * c * y_0,
                 -2 * b * y_0 - 2 * c * x_0,
-                a * x_0**2 + b * y_0**2 + 2 * c * x_0 * y_0,
+                a * x_0**2 + b * y_0**2 + 2 * c * x_0 * y_0 - 1,
             ]
         )
 
