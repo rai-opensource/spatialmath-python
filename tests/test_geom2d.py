@@ -178,6 +178,34 @@ class EllipseTest(unittest.TestCase):
         nt.assert_almost_equal(e.E, np.array([[2, 0.5], [0.5, 3]]))
         nt.assert_almost_equal(e.centre, [0, 0])
 
+        # x^2 + y^2 = 4 is a circle of radius 2
+        e = Ellipse.Polynomial([1, 1, 0, 0, 0, -4])
+        nt.assert_almost_equal(e.radii, [2, 2])
+        nt.assert_almost_equal(e.centre, [0, 0])
+
+        # scaled polynomial of a translated, rotated ellipse
+        eref = Ellipse(radii=(1, 2), theta=0.5, centre=[3, 4])
+        e = Ellipse.Polynomial(3 * eref.polynomial)
+        nt.assert_almost_equal(e.E, eref.E)
+        nt.assert_almost_equal(e.centre, eref.centre)
+
+    def test_polynomial(self):
+        e = Ellipse(radii=(2, 1), theta=0)
+        nt.assert_almost_equal(e.polynomial, [0.25, 1, 0, 0, 0, -1])
+
+        # every perimeter point satisfies the polynomial
+        e = Ellipse(radii=(1, 2), theta=0.5, centre=[3, 4])
+        a, b, c, d, f, g = e.polynomial
+        for x, y in e.points().T:
+            self.assertAlmostEqual(
+                a * x**2 + b * y**2 + c * x * y + d * x + f * y + g, 0
+            )
+
+        # round trip
+        e2 = Ellipse.Polynomial(e.polynomial)
+        nt.assert_almost_equal(e2.E, e.E)
+        nt.assert_almost_equal(e2.centre, e.centre)
+
     def test_FromPerimeter(self):
         eref = Ellipse(radii=(1, 2), theta=0, centre=[0, 0])
         p = eref.points()
