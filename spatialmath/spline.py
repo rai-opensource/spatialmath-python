@@ -247,14 +247,16 @@ class SplineFit:
 
 
 class BSplineSE3(SplineSE3):
-    """A class to parameterize a trajectory in SE3 with a 6-dimensional B-spline.
+    """Approximate a sequence of SE3 control poses with a non-rational B-spline.
 
-    The SE3 control poses are converted to se3 twists (the lie algebra) and a B-spline
-    is created for each dimension of the twist, using the corresponding element of the twists
-    as the control point for the spline.
+    Each control pose is converted to a twist. Six scalar B-splines, one per
+    twist coordinate, share the same degree and knot vector. The exponential
+    map converts the resulting twist back to an SE3 pose.
 
-    For detailed information about B-splines, please see this wikipedia article.
-    https://en.wikipedia.org/wiki/Non-uniform_rational_B-spline
+    With the default knots, the curve starts at the first control pose and
+    ends at the last. Interior control poses shape the curve, but it need
+    not pass through them. Use :class:`InterpSplineSE3` to interpolate poses
+    at specified times.
     """
 
     def __init__(
@@ -263,14 +265,14 @@ class BSplineSE3(SplineSE3):
         degree: int = 3,
         knots: Optional[List[float]] = None,
     ) -> None:
-        """Construct BSplineSE3 object. The default arguments generate a cubic B-spline
-        with uniformly spaced knots.
+        """Construct a pose spline.
 
-        - control_poses: list of SE3 objects that govern the shape of the spline.
-        - degree: int that controls degree of the polynomial that governs any given point on the spline.
-        - knots: list of floats that govern which control points are active during evaluating the spline
-        at a given t input. If none, they are automatically, uniformly generated based on number of control poses and
-        degree of spline on the range [0,1].
+        :param control_poses: Sequence of at least ``degree + 1`` control poses.
+        :param degree: Polynomial degree of each spline (default 3, cubic).
+        :param knots: Nondecreasing knot vector of length
+            ``len(control_poses) + degree + 1``. By default, knots are evenly
+            spaced on [0, 1] with each endpoint repeated ``degree + 1`` times
+            in total.
         """
         super().__init__()
         self.control_poses = control_poses
@@ -301,9 +303,12 @@ class BSplineSE3(SplineSE3):
         ]
 
     def __call__(self, t: float) -> SE3:
-        """Returns pose of spline at t.
+        """Evaluate the pose spline.
 
-        t: Normalized time value [0,1] to evaluate the spline at.
+        :param t: Spline parameter. The base interval is [0, 1] for the
+            default knots and ``[knots[degree], knots[len(control_poses)]]``
+            for a custom knot vector.
+        :return: Pose at the given parameter.
         """
         twist = np.hstack([spline(t) for spline in self.splines])
         return SE3.Exp(twist)
