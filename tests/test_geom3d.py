@@ -415,6 +415,20 @@ class Line3Test(unittest.TestCase):
 
         nt.assert_array_almost_equal(L.point(lam).flatten(), np.r_[6, 2, 3])
 
+    def test_side(self):
+        x = Line3.PointDir([1, 2, 3], [1, 0, 0])
+        crossing = Line3.PointDir([1, 2, 3], [0, 1, 0])
+        parallel = Line3.PointDir([1, 2, 4], [1, 0, 0])
+        self.assertAlmostEqual(x.side(crossing), 0)
+        self.assertAlmostEqual(x.side(parallel), 0)
+
+        axis = Line3.PointDir([0, 0, 0], [1, 0, 0])
+        skew = Line3.PointDir([0, 0, 1], [0, 1, 0])
+        self.assertAlmostEqual(axis.side(skew), 1)
+        self.assertAlmostEqual(skew.side(axis), 1)
+        with self.assertRaises(ValueError):
+            axis.side(None)
+
     def test_methods(self):
         # intersection
         px = Line3.Join([0, 0, 0], [1, 0, 0])
