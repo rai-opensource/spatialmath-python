@@ -1376,7 +1376,7 @@ class Line3(BasePoseList):
         if not isinstance(other, Line3):
             raise ValueError("argument must be a Line3")
 
-        return np.dot(self.A[[0, 4, 1, 5, 2, 3]], other.A[4, 0, 5, 1, 3, 2])
+        return float(np.dot(self.v, other.w) + np.dot(self.w, other.v))
 
     # Static factory methods for constructors from exotic representations
 
