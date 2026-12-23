@@ -84,6 +84,22 @@ def test_line_intersection_none(point, direction):
     assert line2.intersects(line1) is None
 
 
+def test_line_side():
+    line_x = Line3.PointDir([1, 2, 3], [1, 0, 0])
+    line_y = Line3.PointDir([1, 2, 3], [0, 1, 0])
+    assert line_x.isintersecting(line_y)
+    assert line_x.side(line_y) == pytest.approx(0)
+    assert line_y.side(line_x) == pytest.approx(0)
+
+    parallel = Line3.PointDir([0, 3, 4], [1, 0, 0])
+    assert line_x.isparallel(parallel)
+    assert line_x.side(parallel) == pytest.approx(0)
+
+    skew = Line3.PointDir([0, 0, 2], [0, 1, 0])
+    assert line_x.side(skew) == pytest.approx(-1)
+    assert skew.side(line_x) == pytest.approx(-1)
+
+
 class Line3Test(unittest.TestCase):
     # Primitives
     def test_constructor1(self):
