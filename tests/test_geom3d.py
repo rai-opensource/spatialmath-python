@@ -254,7 +254,14 @@ class Line3Test(unittest.TestCase):
         nt.assert_array_almost_equal(p, [1, 4, 0])
 
         L2 = SE3.Rx(np.pi / 2) * L  # rotate line about x-axis, now horizontal
-        nt.assert_array_almost_equal(L2.uw, [0, -1, 0])
+        nt.assert_array_almost_equal(L2.uw, [0, 1, 0])
+
+        # the transformed line should pass through the transformed points
+        T = SE3(1, 2, 3) * SE3.RPY(0.3, 0.4, 0.5)
+        L2 = T * L
+        for point in (P, Q):
+            _, d = L2.closest_to_point((T * point).flatten())
+            self.assertAlmostEqual(d, 0)
 
     def test_parallel(self):
         L1 = Line3.PointDir([4, 5, 6], [1, 2, 3])

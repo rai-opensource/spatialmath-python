@@ -1072,8 +1072,10 @@ class Line3(BasePoseList):
         from spatialmath.pose3d import SE3
 
         if isinstance(left, SE3):
-            A = left.inv().Ad()
-            return right.__class__(A @ right.vec)  # premultiply by SE3.Ad
+            # rotate the direction, then rotate and shift the moment, v = w x p
+            w = left.R @ right.w
+            v = left.R @ right.v + np.cross(w, left.t)
+            return right.__class__(np.r_[v, w])
         else:
             raise ValueError("can only premultiply Line3 by SE3")
 
