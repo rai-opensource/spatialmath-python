@@ -107,6 +107,23 @@ class Test2D(unittest.TestCase):
                             S = skew(S) if T.shape == (2, 2) else skewa(S)
                         nt.assert_allclose(expm(S), T, atol=1e-12, rtol=0)
 
+    def test_trlog2_small_rotation_with_translation(self):
+        for theta in (1e-8, -1e-8, 1e-6, -1e-6):
+            with self.subTest(theta=theta):
+                T = trot2(theta, t=[1, 0])
+                # The off-diagonal term of the inverse Jacobian is -theta/2.
+                for y in (trlog2(T)[1, 2], trlog2(T, twist=True)[1]):
+                    nt.assert_allclose(y, -theta / 2, rtol=1e-12, atol=0)
+
+    def test_trexp2_small_rotation_with_translation(self):
+        for theta in (1e-8, -1e-8, 1e-6, -1e-6):
+            with self.subTest(theta=theta):
+                v = [1, 0, theta]
+                S = skewa(v)
+                expected = expm(S)[1, 2]
+                for arg in (v, S):
+                    nt.assert_allclose(trexp2(arg)[1, 2], expected, rtol=1e-12, atol=0)
+
     def test_trexp2(self):
         R = trexp2(skew(0.5))
         nt.assert_array_almost_equal(R, rot2(0.5))

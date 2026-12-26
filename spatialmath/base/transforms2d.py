@@ -549,8 +549,11 @@ def trlog2(
             if abs(theta) < tol * _eps:
                 tr = T[:2, 2].flatten()
             else:
-                V = np.array([[st, -(1 - ct)], [1 - ct, st]])
-                tr = (np.linalg.inv(V) @ T[:2, 2]) * theta
+                # Invert the SE(2) left Jacobian without subtracting cos(theta)
+                # from 1, which can discard the transverse translation.
+                half = theta / 2
+                diagonal = half / math.tan(half)
+                tr = np.array([[diagonal, half], [-half, diagonal]]) @ T[:2, 2]
             if twist:
                 return np.hstack([tr, theta])
             else:
@@ -671,7 +674,7 @@ def trexp2(
         skw = smb.skew(w)
         V = (
             np.eye(2) * theta
-            + (1.0 - math.cos(theta)) * skw
+            + 2.0 * math.sin(theta / 2) ** 2 * skw
             + (theta - math.sin(theta)) * skw @ skw
         )
 
