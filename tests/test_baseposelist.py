@@ -1,5 +1,6 @@
 import unittest
 import numpy as np
+from spatialmath import SE3
 from spatialmath.baseposelist import BasePoseList
 
 
@@ -45,6 +46,19 @@ class TestBasePoseList(unittest.TestCase):
 
         for i, v in enumerate(x):
             self.assertEqual(v.A, 2 * i)
+
+    def test_slice(self):
+        # a slice must select the same elements as it does for a list
+        values = [0, 1, 2, 3, 4]
+        x = SE3.Tx(values)
+        bounds = [None, -7, -2, -1, 0, 1, 3, 7]
+        for start in bounds:
+            for stop in bounds:
+                for step in [None, 2, -1]:
+                    s = slice(start, stop, step)
+                    with self.subTest(slice=s):
+                        self.assertIsInstance(x[s], SE3)
+                        self.assertEqual([T.x for T in x[s]], values[s])
 
     def test_append(self):
         x = X.Empty()

@@ -312,7 +312,7 @@ class BasePoseList(UserList, ABC):
         :rtype: Quaternion or UnitQuaternion instance
         :raises IndexError: if the element is out of bounds
 
-        Note that only a single index is supported, slices are not.
+        A slice selects the same elements as it would for a Python list.
 
         Example::
 
@@ -330,18 +330,9 @@ class BasePoseList(UserList, ABC):
         """
 
         if isinstance(i, slice):
-            if i.stop is None:
-                # stop not given
-                end = len(self)
-            elif i.stop < 0:
-                # stop is negative, -
-                end = i.stop + len(self) + 1
-            else:
-                # stop is positive, use it directly
-                end = i.stop
-            return self.__class__(
-                [self.data[k] for k in range(i.start or 0, end, i.step or 1)]
-            )
+            ret = self.Empty()
+            ret.data = self.data[i]
+            return ret
         else:
             ret = self.__class__(self.data[i], check=False)
             # ret.__array_interface__ = self.data[i].__array_interface__
