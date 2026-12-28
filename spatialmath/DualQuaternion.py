@@ -98,14 +98,19 @@ class DualQuaternion:
         return str(self.real) + " + ε " + str(self.dual)
 
     def norm(self) -> Tuple[float, float]:
-        """
+        r"""
         Norm of a dual quaternion
 
         :return: Norm as a dual number
         :rtype: 2-tuple
 
+        For a nonzero real part, the norm of :math:`\q_p + \epsilon \q_q` is
+        the dual number :math:`\left( \norm{\q_p}, \, \q_p \cdot \q_q / \norm{\q_p} \right)`.
+        Its dual coefficient is signed. The existing convention for a zero real
+        part is :math:`(0, 0)`.
+
         The norm of a ``UnitDualQuaternion`` is unity, represented by the dual
-        number (1,0).
+        number :math:`(1, 0)`.
 
         Example:
 
@@ -117,11 +122,12 @@ class DualQuaternion:
         """
         a = self.real * self.real.conj()
         b = self.real * self.dual.conj() + self.dual * self.real.conj()
-        # a.s/b.s are mathematically guaranteed non-negative (they're the
-        # scalar part of q*conj(q)-like products), but floating-point
-        # rounding can leave a value like -1e-17 instead of exactly 0,
-        # which sqrt() rejects outright. Clamp away that noise.
-        return (base.sqrt(max(0.0, a.s)), base.sqrt(max(0.0, b.s)))
+        # sqrt(a + epsilon*b) = sqrt(a) + epsilon*b/(2*sqrt(a)).
+        # The dual coefficient can have either sign, unlike the real norm.
+        real_norm = base.sqrt(max(0.0, a.s))
+        if real_norm == 0:
+            return (0.0, 0.0)  # retain the existing zero-real convention
+        return (real_norm, b.s / (2 * real_norm))
 
     def conj(self) -> Self:
         r"""
@@ -132,7 +138,7 @@ class DualQuaternion:
 
         There are several conjugates defined for a dual quaternion. This one
         mirrors conjugation for a regular quaternion.  For the dual quaternion
-        :math:`(p, q)` it returns :math:`(p^*, q^*)`.
+        :math:`(\q_p, \q_q)` it returns :math:`(\q_p^*, \q_q^*)`.
 
         Example:
 
@@ -324,11 +330,11 @@ class UnitDualQuaternion(DualQuaternion):
 
             \q_r &\sim \mat{R}
 
-            q_d &= \frac{1}{2} q_t \q_r
+            \q_d &= \frac{1}{2} \q_t \q_r
 
         where :math:`\mat{R}` is the rotational part of the rigid-body motion
-        and :math:`q_t` is a pure quaternion formed from the translational part
-        :math:`t`.
+        and :math:`\q_t` is a pure quaternion formed from the translational part
+        :math:`\vec{t}`.
         """
 
         if dual is None and isinstance(real, SE3):
