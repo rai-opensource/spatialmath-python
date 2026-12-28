@@ -640,6 +640,10 @@ class Line3(BasePoseList):
         If ``X`` is an array with 3 rows, the test is performed on every column and
         an array of booleans is returned. The tolerance applies to perpendicular
         distance, independent of the scale of the Plucker coordinates.
+
+        .. versionchanged:: 1.1.20
+            The test now uses the unit line direction, so the result no longer
+            depends on the scale of the Plucker coordinates.
         """
         direction = self.w / np.linalg.norm(self.w)
         if base.isvector(x, 3):
