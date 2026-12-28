@@ -1242,11 +1242,11 @@ class BasePoseMatrix(BasePoseList):
                 v = smb.getvector(right)
                 if left.isSE:
                     # SE(n) x vector
-                    v = smb.e2h(v)
-                    return np.array([smb.h2e(x @ v).flatten() for x in left.A]).T
+                    h = np.array(left.A) @ smb.e2h(v).ravel()
+                    return (h[:, :-1] / h[:, -1:]).T
                 else:
                     # SO(n) x vector
-                    return np.array([(x @ v).flatten() for x in left.A]).T
+                    return (np.array(left.A) @ v).T
 
             elif (
                 len(left) == 1
