@@ -98,18 +98,19 @@ class DualQuaternion:
         return str(self.real) + " + ε " + str(self.dual)
 
     def norm(self) -> Tuple[float, float]:
-        """
+        r"""
         Norm of a dual quaternion
 
         :return: Norm as a dual number
         :rtype: 2-tuple
 
-        For a nonzero real part, the norm of ``p + epsilon*q`` is the dual
-        number ``(||p||, dot(p, q) / ||p||)``. Its dual coefficient is signed.
-        The existing convention for a zero real part is ``(0, 0)``.
+        For a nonzero real part, the norm of :math:`\q_p + \epsilon \q_q` is
+        the dual number :math:`\left( \norm{\q_p}, \, \q_p \cdot \q_q / \norm{\q_p} \right)`.
+        Its dual coefficient is signed. The existing convention for a zero real
+        part is :math:`(0, 0)`.
 
         The norm of a ``UnitDualQuaternion`` is unity, represented by the dual
-        number (1,0).
+        number :math:`(1, 0)`.
 
         Example:
 
@@ -137,7 +138,7 @@ class DualQuaternion:
 
         There are several conjugates defined for a dual quaternion. This one
         mirrors conjugation for a regular quaternion.  For the dual quaternion
-        :math:`(p, q)` it returns :math:`(p^*, q^*)`.
+        :math:`(\q_p, \q_q)` it returns :math:`(\q_p^*, \q_q^*)`.
 
         Example:
 
@@ -329,11 +330,11 @@ class UnitDualQuaternion(DualQuaternion):
 
             \q_r &\sim \mat{R}
 
-            q_d &= \frac{1}{2} q_t \q_r
+            \q_d &= \frac{1}{2} \q_t \q_r
 
         where :math:`\mat{R}` is the rotational part of the rigid-body motion
-        and :math:`q_t` is a pure quaternion formed from the translational part
-        :math:`t`.
+        and :math:`\q_t` is a pure quaternion formed from the translational part
+        :math:`\vec{t}`.
         """
 
         if dual is None and isinstance(real, SE3):
