@@ -466,6 +466,11 @@ class TestSO3(unittest.TestCase):
         array_compare(SO3.Rz(pi / 2) * vy, cv(-vx))
         array_compare(SO3.Rz(pi / 2) * vz, cv(vz))
 
+        # several SO3 x vector, one column per pose
+        X = SO3.Rx([0.1, 0.2, 0.3])
+        v = np.r_[4, 5, 6]
+        array_compare(X * v, np.hstack([x * v for x in X]))
+
         # divide
         R = SO3.Ry(0.3)
         a = R / R
@@ -1161,6 +1166,11 @@ class TestSE3(unittest.TestCase):
         array_compare(SE3.Rz(pi / 2) * vx, cv(vy))
         array_compare(SE3.Rz(pi / 2) * vy, cv(-vx))
         array_compare(SE3.Rz(pi / 2) * vz, cv(vz))
+
+        # several SE3 x vector, one column per pose
+        X = SE3.Rx([0.1, 0.2, 0.3], t=[1, 2, 3])
+        v = np.r_[4, 5, 6]
+        array_compare(X * v, np.hstack([x * v for x in X]))
 
         # divide
         T = SE3.Ry(0.3)
