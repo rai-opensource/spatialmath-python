@@ -708,7 +708,7 @@ def angle_std(theta: ArrayLike) -> float:
     # R is the length of an average of unit vectors so is at most 1, but
     # rounding can make it 1 + eps, which would give the square root of a
     # (tiny) negative number and nan
-    return np.sqrt(max(0.0, -2 * np.log(R)))
+    return np.sqrt(np.maximum(0.0, -2 * np.log(R)))
 
 
 def angle_mean(theta: ArrayLike) -> float:

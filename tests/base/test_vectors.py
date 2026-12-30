@@ -398,6 +398,11 @@ class TestVector(unittest.TestCase):
         self.assertAlmostEqual(angle_mean(theta), pi)
         self.assertAlmostEqual(angle_std(theta), 0.9717284050981313)
 
+    def test_angle_std_undefined(self):
+        self.assertTrue(np.isnan(angle_std([0.0, np.nan])))
+        with self.assertWarns(RuntimeWarning):
+            self.assertTrue(np.isnan(angle_std([])))
+
     def test_angle_std_identical_angles(self):
         # the length of the mean unit vector can come out as 1 + eps, which
         # used to give the square root of a negative number
