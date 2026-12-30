@@ -6,7 +6,7 @@ Introduction
 
 Spatial maths capability underpins all of robotics and robotic vision.
 It provides the means to describe the relative position and orientation of objects in 2D or 3D space.
-This package provides Python classes and functions to represent, print, plot, manipulate and covert between such representations.
+This package provides Python classes and functions to represent, print, plot, manipulate and convert between such representations.
 This includes relevant mathematical objects such as rotation matrices :math:`\mat{R} \in \SO{2}, \SO{3}`,
 homogeneous transformation matrices :math:`\mat{T} \in \SE{2}, \SE{3}`, unit quaternions :math:`\q \in \mathrm{S}^3`,
 and twists :math:`S \in \se{2}, \se{3}`.
@@ -31,12 +31,12 @@ which results in a NumPy :math:`4 \times 4` array that belongs to the group
 
 which is *internally* represented as a :math:`4 \times 4` NumPy array.
 
-While functions and classes can provide similar functionality the class provide the benefits of:
+While functions and classes can provide similar functionality the classes provide the benefits of:
 
 - type safety, it is not possible to mix a 3D rotation matrix with a 2D rigid-body motion, even though both are represented
   by a :math:`3 \times 3` matrix
 - operator overloading allows for convenient and readable expression of algorithms
-- representing not a just a single value, but a sequence of values, which are handled by the operators with implicit broadcasting of values
+- representing not just a single value, but a sequence of values, which are handled by the operators with implicit broadcasting of values
 
 
 Spatial math classes
@@ -149,7 +149,7 @@ The operator ``*`` denotes composition and the result will be of the same type a
 
 The implementation of composition depends on the class:
 
-* for SO(n) and SE(n) composition is imatrix multiplication of the underlying matrix values,
+* for SO(n) and SE(n) composition is matrix multiplication of the underlying matrix values,
 * for unit-quaternions composition is the Hamilton product of the underlying vector value,
 * for twists it is the logarithm of the product of exponentiating the two twists
 
@@ -287,7 +287,7 @@ For example::
 
     >>> SE3._rotcolor = 'green'   # rotation part in green
 
-or to supress color, perhaps for inclusion in documentation::
+or to suppress color, perhaps for inclusion in documentation::
 
   >>> SE3._color = False
 
@@ -414,14 +414,14 @@ Method              Operation
 ``clear``       Clear all elements, object now has zero length
 ``append``      Append a single element
 ``del``
-``enumerate``   Iterate over the elments
+``enumerate``   Iterate over the elements
 ``extend``      Append a list of same type pose objects
 ``insert``      Insert an element
 ``len``         Return the number of elements
 ``map``         Map a function of each element
 ``pop``         Remove first element and return it
 ``slice``       Index from a slice object
-``zip``         Iterate over the elments
+``zip``         Iterate over the elements
 =============  ================================================
 
 
