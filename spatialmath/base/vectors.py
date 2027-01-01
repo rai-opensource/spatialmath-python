@@ -44,6 +44,9 @@ def norm(v: ArrayLikePure) -> float:
 
     :SymPy: supported
     """
+    # Square integer array entries as Python integers before summing.
+    if type(v) is np.ndarray and v.dtype.kind in "iu" and v.ndim == 1:
+        v = v.tolist()
     sum = 0
     for x in v:
         sum += x * x
@@ -78,6 +81,9 @@ def normsq(v: ArrayLikePure) -> float:
 
     :SymPy: supported
     """
+    # Square integer array entries as Python integers before summing.
+    if type(v) is np.ndarray and v.dtype.kind in "iu" and v.ndim == 1:
+        v = v.tolist()
     sum = 0
     for x in v:
         sum += x * x

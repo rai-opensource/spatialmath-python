@@ -100,6 +100,12 @@ class TestVector(unittest.TestCase):
         self.assertFalse(isunitvec(-2))
         self.assertFalse(isunitvec([-2]))
 
+    def test_integer_norms(self):
+        for dtype in (np.int16, np.uint16, np.int32):
+            v = np.array([300, 400], dtype=dtype)
+            self.assertEqual(norm(v), 500)
+            self.assertEqual(normsq(v), 250000)
+
     def test_norm(self):
         self.assertAlmostEqual(norm([0, 0, 0]), 0)
         self.assertAlmostEqual(norm([1, 2, 3]), math.sqrt(14))
